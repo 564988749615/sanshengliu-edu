@@ -1,0 +1,18 @@
+# Lock files
+*.lock
+
+# Runtime data (personal)
+data/tasks_source.json
+data/live_status.json
+data/dispatch_log.json
+data/model_change_log.json
+data/agent_config.json
+data/students/*.json
+!data/students/EXAMPLE.json
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc

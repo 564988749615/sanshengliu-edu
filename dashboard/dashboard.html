@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三省六部 · 教育版 · 军机处看板</title>
+<style>
+:root {
+  --bg: #0f1117; --bg2: #1a1d28; --bg3: #242836; --bg4: #2e3348;
+  --text: #e4e6f0; --text2: #9ea3b8; --text3: #6b7194;
+  --accent: #6c5ce7; --accent2: #a29bfe;
+  --green: #00b894; --yellow: #fdcb6e; --red: #e17055; --blue: #74b9ff;
+  --border: #2e3348;
+  --radius: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, 'SF Pro', 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+a { color: var(--accent2); text-decoration: none; }
+
+/* ── Header ── */
+.header { background: linear-gradient(135deg, #1a1d28 0%, #242836 100%); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+.header h1 { font-size: 20px; font-weight: 600; }
+.header h1 span { font-size: 14px; color: var(--text2); margin-left: 8px; }
+.header-right { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--text2); }
+.metrics { display: flex; gap: 12px; }
+.metric { background: var(--bg3); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.metric b { color: var(--text); }
+.countdown { font-variant-numeric: tabular-nums; min-width: 18px; text-align: center; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 0; background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; overflow-x: auto; }
+.tab { padding: 12px 18px; cursor: pointer; color: var(--text2); font-size: 13px; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .2s; }
+.tab:hover { color: var(--text); background: var(--bg3); }
+.tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+/* ── Content ── */
+.content { padding: 20px 24px; }
+
+/* ── Kanban Grid ── */
+.kanban { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all .2s; position: relative; }
+.card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(108,92,231,.15); }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.card-id { font-size: 11px; color: var(--text3); font-family: 'SF Mono', monospace; }
+.card-title { font-size: 14px; font-weight: 500; line-height: 1.5; margin-bottom: 10px; }
+.card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.tag-state { background: var(--bg4); }
+.tag-org { background: rgba(108,92,231,.15); color: var(--accent2); }
+.card-status { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* Pipeline mini strip */
+.pipeline-strip { display: flex; gap: 3px; margin-bottom: 10px; }
+.pip { width: 100%; height: 4px; border-radius: 2px; background: var(--bg4); }
+.pip.done { background: var(--green); }
+.pip.active { background: var(--accent); animation: pulse 1.5s ease infinite; }
+@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.5 } }
+@keyframes fadein { from { opacity:0; transform: translateY(8px) } to { opacity:1; transform: none } }
+
+/* Heartbeat dot */
+.hb { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.hb-active { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.hb-warn { background: var(--yellow); }
+.hb-stale { background: var(--red); }
+
+/* State colors */
+.state-doing { background: rgba(0,184,148,.15); color: var(--green); }
+.state-review { background: rgba(116,185,255,.15); color: var(--blue); }
+.state-menxia { background: rgba(253,203,110,.15); color: var(--yellow); }
+.state-zhongshu { background: rgba(162,155,254,.15); color: var(--accent2); }
+.state-assigned { background: rgba(116,185,255,.15); color: var(--blue); }
+.state-done { background: rgba(0,184,148,.1); color: #55efc4; }
+.state-blocked { background: rgba(225,112,85,.15); color: var(--red); }
+.state-cancelled { background: rgba(99,110,114,.2); color: #636e72; }
+.state-inbox, .state-taizi { background: var(--bg4); color: var(--text2); }
+
+/* Card actions */
+.card-actions { display: flex; gap: 6px; margin-top: 10px; }
+.card-actions button { font-size: 11px; padding: 4px 10px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; transition: all .15s; }
+.card-actions button:hover { background: var(--bg4); color: var(--text); }
+
+/* Menxia review actions — prominent */
+.review-actions { display: flex; gap: 8px; margin-top: 12px; }
+.review-actions button { flex: 1; padding: 8px 0; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+.btn-approve { background: rgba(0,184,148,.15); color: var(--green); }
+.btn-approve:hover { background: rgba(0,184,148,.3); }
+.btn-reject { background: rgba(225,112,85,.1); color: var(--red); }
+.btn-reject:hover { background: rgba(225,112,85,.25); }
+
+/* Card result summary */
+.card-result { background: var(--bg3); border-radius: 6px; padding: 8px 10px; margin-top: 10px; font-size: 12px; color: var(--text2); line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+
+/* Processing indicator on card */
+.card-processing { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--accent2); margin-top: 8px; }
+.card-processing .dots::after { content: ''; animation: dots 1.5s steps(4,end) infinite; }
+@keyframes dots { 0% { content: '' } 25% { content: '.' } 50% { content: '..' } 75% { content: '...' } }
+
+/* Group headers */
+.kanban-group { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 16px 0 6px 0; }
+.kanban-group:first-child { padding-top: 0; }
+.kanban-group h3 { font-size: 13px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+.kanban-group .count { font-size: 11px; color: var(--text3); background: var(--bg4); padding: 1px 8px; border-radius: 10px; }
+.kanban-group .line { flex: 1; height: 1px; background: var(--border); }
+
+/* Done card compact style */
+.card-done { border-color: transparent; }
+.card-done:hover { border-color: var(--border); }
+.card-done .card-title { font-size: 13px; margin-bottom: 6px; color: var(--text2); }
+
+/* ── Toolbar ── */
+.toolbar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.toolbar input, .toolbar select { background: var(--bg2); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+.toolbar input { flex: 1; min-width: 200px; }
+.btn { padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .2s; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,.6); z-index: 100; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); animation: fadein .15s; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; width: 90%; max-width: 720px; max-height: 85vh; overflow-y: auto; padding: 24px; position: relative; animation: fadein .2s; }
+.modal h2 { font-size: 18px; margin-bottom: 16px; padding-right: 36px; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { background: var(--bg4); color: var(--text); }
+
+/* Confirm dialog (in-page, not browser confirm) */
+.confirm-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,.5); z-index: 200; display: flex; align-items: center; justify-content: center; animation: fadein .1s; }
+.confirm-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 24px; max-width: 360px; width: 90%; text-align: center; animation: fadein .15s; }
+.confirm-box p { font-size: 14px; margin-bottom: 20px; line-height: 1.6; color: var(--text); }
+.confirm-box .confirm-actions { display: flex; gap: 10px; }
+.confirm-box .confirm-actions button { flex: 1; padding: 8px 0; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 500; }
+.confirm-cancel { background: var(--bg4); color: var(--text2); }
+.confirm-cancel:hover { background: var(--border); color: var(--text); }
+.confirm-ok { background: var(--red); color: white; }
+.confirm-ok:hover { opacity: .85; }
+
+/* Timeline */
+.timeline { border-left: 2px solid var(--border); margin-left: 12px; padding-left: 20px; }
+.tl-item { position: relative; margin-bottom: 16px; }
+.tl-item::before { content: ''; position: absolute; left: -25px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg2); }
+.tl-item.tl-done::before { background: var(--green); }
+.tl-time { font-size: 11px; color: var(--text3); font-family: monospace; }
+.tl-text { font-size: 13px; margin-top: 2px; }
+.tl-remark { font-size: 12px; color: var(--text2); }
+
+/* ── Result report in modal ── */
+.result-report { margin-bottom: 24px; }
+.result-report-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.result-report-header h3 { font-size: 16px; font-weight: 600; color: var(--text); }
+.btn-copy { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; transition: all .15s; white-space: nowrap; }
+.btn-copy:hover { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-copy.copied { background: var(--green); color: white; border-color: var(--green); }
+.result-report-content { font-size: 14px; line-height: 2; color: var(--text); padding: 0 4px; }
+.result-report-content h1 { font-size: 20px; font-weight: 700; margin: 24px 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid var(--accent); color: var(--accent2); }
+.result-report-content h2 { font-size: 17px; font-weight: 600; margin: 20px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--text); }
+.result-report-content h3 { font-size: 15px; font-weight: 600; margin: 16px 0 8px 0; color: var(--text); }
+.result-report-content h4 { font-size: 14px; font-weight: 600; margin: 14px 0 6px 0; color: var(--text2); }
+.result-report-content ul, .result-report-content ol { padding-left: 24px; margin: 8px 0; }
+.result-report-content li { margin: 4px 0; padding-left: 4px; }
+.result-report-content li::marker { color: var(--accent2); }
+.result-report-content table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13px; border-radius: 6px; overflow: hidden; }
+.result-report-content th { background: var(--bg4); padding: 8px 12px; text-align: left; font-weight: 600; color: var(--text); border: 1px solid var(--border); }
+.result-report-content td { padding: 8px 12px; text-align: left; border: 1px solid var(--border); color: var(--text2); }
+.result-report-content tr:hover td { background: rgba(108,92,231,.04); }
+.result-report-content hr { border: none; border-top: 1px dashed var(--border); margin: 20px 0; }
+.result-report-content p { margin: 8px 0; }
+.result-report-content code { background: var(--bg4); padding: 2px 6px; border-radius: 4px; font-size: 12px; font-family: 'SF Mono', monospace; color: var(--accent2); }
+.result-report-content b { color: var(--text); }
+
+/* Done task modal — wider for reading */
+.modal-result { max-width: 860px; }
+
+/* ── Folded section ── */
+details { margin-bottom: 8px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--text3); padding: 8px 0; transition: color .15s; list-style: none; display: flex; align-items: center; gap: 6px; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: '▸'; font-size: 11px; transition: transform .15s; }
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { color: var(--accent2); }
+
+/* ── Monitor Panel ── */
+.monitor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.monitor-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
+.monitor-card .emoji { font-size: 28px; margin-bottom: 6px; }
+.monitor-card .name { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+.monitor-card .stat { font-size: 24px; font-weight: 700; }
+
+/* ── Template Panel ── */
+.template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.template-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.template-card h3 { font-size: 14px; margin-bottom: 6px; }
+.template-card p { font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5; }
+.template-card .meta { font-size: 11px; color: var(--text3); }
+
+/* ── Memorial Panel ── */
+.memorial { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; cursor: pointer; transition: all .2s; }
+.memorial:hover { border-color: var(--accent); }
+.memorial h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.memorial-meta { font-size: 11px; color: var(--text3); margin-bottom: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
+.memorial-result { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 14px; }
+/* 5-stage timeline */
+.stage-strip { display: flex; gap: 0; margin-bottom: 16px; border-radius: 6px; overflow: hidden; }
+.stage { flex: 1; text-align: center; padding: 6px 4px; font-size: 10px; background: var(--bg4); color: var(--text3); transition: all .2s; }
+.stage.done { background: rgba(0,184,148,.15); color: var(--green); }
+.memorial-actions { display: flex; gap: 8px; }
+.memorial-actions button { font-size: 11px; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; }
+.memorial-actions button:hover { background: var(--bg4); color: var(--text); }
+
+/* ── Model Config Panel ── */
+.model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.model-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.model-card .agent-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.model-card .current-model { font-size: 11px; color: var(--accent2); margin-bottom: 10px; font-family: 'SF Mono', monospace; }
+.model-card select { width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
+.model-card button { width: 100%; padding: 7px; border-radius: 6px; border: none; background: var(--accent); color: white; cursor: pointer; font-size: 12px; font-weight: 500; transition: all .15s; }
+.model-card button:hover { opacity: .85; }
+.model-card button.saved { background: var(--green); }
+.model-change-log { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+/* ── Officials Panel ── */
+.officials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.official-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.official-card .oc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.official-card .oc-emoji { font-size: 24px; }
+.official-card .oc-name { font-size: 13px; font-weight: 600; }
+.official-card .oc-model { font-size: 11px; color: var(--accent2); font-family: 'SF Mono', monospace; margin-top: 1px; }
+.official-stat { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.official-stat:last-child { border-bottom: none; }
+.official-stat b { color: var(--text); }
+.oc-bar { height: 3px; background: var(--bg4); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.oc-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s; }
+
+/* ── Ceremony Overlay ── */
+.ceremony { position: fixed; top:0; left:0; width:100%; height:100%; z-index: 999; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: fadein .5s; }
+.ceremony-title { font-size: 48px; font-weight: 700; letter-spacing: 8px; margin-bottom: 16px; background: linear-gradient(135deg, var(--accent2), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.ceremony-sub { font-size: 16px; color: var(--text2); letter-spacing: 4px; margin-bottom: 40px; }
+.ceremony-stats { display: flex; gap: 32px; margin-bottom: 48px; }
+.ceremony-stat { text-align: center; }
+.ceremony-stat .num { font-size: 36px; font-weight: 700; color: var(--accent2); }
+.ceremony-stat .lbl { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.ceremony-date { font-size: 13px; color: var(--text3); letter-spacing: 2px; }
+@keyframes ceremony-out { to { opacity:0; transform: scale(1.05); } }
+
+/* ── Student Panel ── */
+.student-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.student-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.student-card .name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.student-card .cls { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+.dim-tag { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 3px; margin: 2px; background: var(--bg4); }
+.dim-tag.warning { background: rgba(225,112,85,.2); color: var(--red); }
+.dim-tag.contradiction { background: rgba(253,203,110,.2); color: var(--yellow); }
+
+/* ── Form ── */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+.form-group textarea { min-height: 80px; resize: vertical; }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty .icon { font-size: 48px; margin-bottom: 12px; }
+.empty p { font-size: 14px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .kanban { grid-template-columns: 1fr; }
+  .header { flex-direction: column; gap: 8px; }
+  .content { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏛️ 三省六部 · 教育版<span>军机处看板</span></h1>
+  <div class="header-right">
+    <div class="metrics" id="metrics"></div>
+    <div class="countdown" id="countdown">5</div>
+  </div>
+</div>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="kanban">📋 旨意看板</div>
+  <div class="tab" data-tab="monitor">🔭 省部调度</div>
+  <div class="tab" data-tab="memorial">📜 奏折阁</div>
+  <div class="tab" data-tab="template">📜 旨库</div>
+  <div class="tab" data-tab="models">⚙️ 模型配置</div>
+  <div class="tab" data-tab="students">📚 学生档案</div>
+  <div class="tab" data-tab="agents">👥 官员总览</div>
+</div>
+
+<div class="content" id="content"></div>
+
+<!-- Modal Container -->
+<div id="modal-root"></div>
+<!-- Confirm Container -->
+<div id="confirm-root"></div>
+<!-- Ceremony -->
+<div id="ceremony-root"></div>
+
+<script>
+// ── State ──
+let state = { tasks: [], history: [], metrics: {}, orgStats: {}, agents: [], agentConfig: [], students: [], activeTab: 'kanban', filter: '', filterOrg: '' };
+let countdown = 5;
+const API = '';
+
+// Available models for config panel
+const AVAILABLE_MODELS = [
+  'claude-opus-4-6', 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001',
+  'claude-opus-4-5', 'claude-sonnet-4-5',
+  'gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo',
+  'gemini-2.0-flash', 'gemini-1.5-pro',
+  'deepseek-chat', 'deepseek-reasoner',
+  'qwen-max', 'qwen-plus',
+];
+
+// ── Pipeline ──
+const PIPELINE = ['Inbox','Taizi','Zhongshu','Menxia','Assigned','Doing','Review','Done'];
+const STATE_LABELS = {Inbox:'待分拣',Taizi:'太子分拣中',Zhongshu:'中书省规划中',Menxia:'门下省审议中',Assigned:'已派发',Doing:'执行中',Review:'待审查',Done:'已完成',Blocked:'阻塞',Cancelled:'已取消'};
+const STATE_CLASSES = {Doing:'state-doing',Review:'state-review',Menxia:'state-menxia',Zhongshu:'state-zhongshu',Assigned:'state-assigned',Done:'state-done',Blocked:'state-blocked',Cancelled:'state-cancelled',Inbox:'state-inbox',Taizi:'state-taizi'};
+const ORG_EMOJIS = {'太子':'👶','中书省':'📜','门下省':'🔍','尚书省':'📮','学情数据部':'📚','文翰部':'📝','教研部':'⚔️','督学部':'⚖️','后勤资源部':'🔧','家校联络部':'📋','六部':'🏛️'};
+
+// Processing status for active pipeline states
+const PROCESSING_TEXT = {
+  Taizi: '太子正在分拣',
+  Zhongshu: '中书省正在规划',
+  Assigned: '尚书省正在派发',
+  Doing: '六部正在执行',
+  Review: '尚书省正在审查',
+};
+
+// ── Templates ──
+const TEMPLATES = [
+  {emoji:'📖',title:'单课教案生成',desc:'准备指定课节的完整教案（含课标、教学目标、流程、板书设计）',dept:'教研部+后勤部+督学部',time:'~3min',prompt:'准备初二历史第__课《______》的完整教学方案'},
+  {emoji:'📊',title:'成绩分析报告',desc:'对指定考试进行全维度成绩分析（分数段、知识点、进退步）',dept:'学情数据部+文翰部',time:'~2min',prompt:'分析初二__班____考试历史成绩'},
+  {emoji:'📋',title:'期中/期末出卷',desc:'命制完整试卷（选择+材料+论述），含审核和双向细目表',dept:'教研部+督学部',time:'~5min',prompt:'出一套初二历史____考试卷，范围：第__课到第__课'},
+  {emoji:'💌',title:'家长通知拟写',desc:'生成正式的家长通知或班级公告',dept:'文翰部+家校部',time:'~1min',prompt:'撰写关于______的家长通知'},
+  {emoji:'🎭',title:'班会活动设计',desc:'设计主题班会的完整方案（流程+活动+材料）',dept:'教研部+后勤部',time:'~3min',prompt:'设计一节主题为「______」的班会课'},
+  {emoji:'📝',title:'学生评语生成',desc:'为指定学生生成个性化期末评语（基于档案数据）',dept:'学情数据部+文翰部',time:'~2min',prompt:'为______撰写本学期期末评语'},
+  {emoji:'🏫',title:'家长会筹备',desc:'准备家长会的完整材料（数据+发言稿+流程）',dept:'学情数据部+文翰部+家校部',time:'~5min',prompt:'准备初二__班本学期____家长会材料'},
+  {emoji:'📰',title:'班级周报',desc:'生成班级一周情况总结报告',dept:'学情数据部+文翰部',time:'~2min',prompt:'生成初二__班第__周班级周报'},
+  {emoji:'🗺️',title:'单元复习方案',desc:'设计单元复习的完整方案（思维导图+练习+活动）',dept:'教研部+学情数据部+后勤部',time:'~4min',prompt:'设计第__单元《______》的复习方案'},
+];
+
+// ── API ──
+async function fetchJSON(url) {
+  try { const r = await fetch(API + url); return await r.json(); }
+  catch(e) { console.error(url, e); return null; }
+}
+async function postJSON(url, body) {
+  try {
+    const r = await fetch(API + url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    return await r.json();
+  } catch(e) { console.error(url, e); return null; }
+}
+
+async function loadAll() {
+  const data = await fetchJSON('/api/live-status');
+  if (data) {
+    state.tasks = data.tasks || [];
+    state.history = data.history || [];
+    state.metrics = data.metrics || {};
+    state.orgStats = data.orgStats || {};
+  }
+  render();
+}
+
+async function loadAgents() {
+  const data = await fetchJSON('/api/agents-status');
+  if (data) state.agents = data;
+}
+
+async function loadAgentConfig() {
+  const data = await fetchJSON('/api/agent-config');
+  if (data) state.agentConfig = data;
+}
+
+async function loadStudents() {
+  const data = await fetchJSON('/api/students');
+  if (data) state.students = data;
+}
+
+// ── Helpers ──
+function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function escAttr(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+function getLastAgentReply(t) {
+  if (t.output) return t.output;
+  const logs = t.progress_log || [];
+  for (let i = logs.length - 1; i >= 0; i--) {
+    const text = logs[i].text || '';
+    if (text.startsWith('[Agent 回复]')) {
+      return text.slice(text.indexOf(']') + 2);
+    }
+  }
+  return '';
+}
+
+function getAllAgentReplies(t) {
+  return (t.progress_log || [])
+    .filter(p => (p.text || '').startsWith('[Agent 回复]'))
+    .map(p => p.text.slice(p.text.indexOf(']') + 2));
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return '刚刚';
+  if (mins < 60) return `${mins}分钟前`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}小时前`;
+  return `${Math.floor(hrs/24)}天前`;
+}
+
+// ── Simple Markdown ──
+function simpleMarkdown(text) {
+  // Work on raw text, apply transforms in order
+  let lines = text.split('\n');
+  let html = '';
+  let inList = false;
+  let inTable = false;
+  let tableRows = [];
+
+  function flushTable() {
+    if (tableRows.length < 2) { html += tableRows.join('\n'); tableRows = []; return; }
+    // First row = header, second row = separator (skip), rest = body
+    const headers = tableRows[0].split('|').map(c => c.trim()).filter(Boolean);
+    const bodyRows = tableRows.slice(2);
+    html += '<table><thead><tr>' + headers.map(h => `<th>${escHtml(h)}</th>`).join('') + '</tr></thead><tbody>';
+    for (const row of bodyRows) {
+      const cells = row.split('|').map(c => c.trim()).filter(Boolean);
+      html += '<tr>' + cells.map(c => `<td>${inlineFormat(escHtml(c))}</td>`).join('') + '</tr>';
+    }
+    html += '</tbody></table>';
+    tableRows = [];
+  }
+
+  function inlineFormat(s) {
+    s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return s;
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    // Table detection
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      if (!inTable) { if (inList) { html += '</ul>'; inList = false; } inTable = true; }
+      tableRows.push(trimmed);
+      continue;
+    } else if (inTable) { flushTable(); inTable = false; }
+
+    // Empty line
+    if (!trimmed) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += '\n';
+      continue;
+    }
+
+    // Headings
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      if (inList) { html += '</ul>'; inList = false; }
+      const level = hMatch[1].length;
+      html += `<h${level}>${inlineFormat(escHtml(hMatch[2]))}</h${level}>\n`;
+      continue;
+    }
+
+    // HR
+    if (trimmed === '---' || trimmed === '***' || trimmed === '___') {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += '<hr>\n';
+      continue;
+    }
+
+    // Unordered list
+    const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    if (ulMatch) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${inlineFormat(escHtml(ulMatch[1]))}</li>\n`;
+      continue;
+    }
+
+    // Ordered list
+    const olMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (olMatch) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${inlineFormat(escHtml(olMatch[1]))}</li>\n`;
+      continue;
+    }
+
+    // Regular paragraph
+    if (inList) { html += '</ul>'; inList = false; }
+    html += `<p>${inlineFormat(escHtml(trimmed))}</p>\n`;
+  }
+
+  if (inList) html += '</ul>';
+  if (inTable) flushTable();
+  return html;
+}
+
+// ── In-page confirm dialog ──
+function showConfirm(message, onOk) {
+  const root = document.getElementById('confirm-root');
+  root.innerHTML = `
+    <div class="confirm-overlay" onclick="if(event.target===this)dismissConfirm()">
+      <div class="confirm-box">
+        <p>${message}</p>
+        <div class="confirm-actions">
+          <button class="confirm-cancel" onclick="dismissConfirm()">取消</button>
+          <button class="confirm-ok" id="confirmOk">确定关闭</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('confirmOk').onclick = () => { dismissConfirm(); onOk(); };
+}
+function dismissConfirm() { document.getElementById('confirm-root').innerHTML = ''; }
+
+// ── Render ──
+async function render() {
+  renderMetrics();
+  const content = document.getElementById('content');
+
+  // Preserve search focus
+  const searchEl = document.getElementById('search');
+  const hadFocus = searchEl && document.activeElement === searchEl;
+  const cursorPos = hadFocus ? searchEl.selectionStart : 0;
+
+  switch(state.activeTab) {
+    case 'kanban': content.innerHTML = renderKanban(); break;
+    case 'monitor': content.innerHTML = await renderMonitor(); break;
+    case 'memorial': content.innerHTML = renderMemorial(); break;
+    case 'template': content.innerHTML = renderTemplate(); break;
+    case 'models': content.innerHTML = renderModels(); break;
+    case 'students': content.innerHTML = renderStudents(); break;
+    case 'agents': content.innerHTML = renderAgents(); break;
+  }
+  bindEvents();
+
+  // Restore search focus
+  if (hadFocus) {
+    const newSearch = document.getElementById('search');
+    if (newSearch) { newSearch.focus(); newSearch.setSelectionRange(cursorPos, cursorPos); }
+  }
+}
+
+function renderMetrics() {
+  const m = state.metrics;
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric">进行中 <b>${m.doing||0}</b></div>
+    <div class="metric">已完成 <b>${m.done||0}</b></div>
+    <div class="metric">阻塞 <b>${m.blocked||0}</b></div>
+    <div class="metric">总计 <b>${m.total||0}</b></div>
+  `;
+}
+
+// ── Kanban ──
+function renderKanban() {
+  let tasks = state.tasks.filter(t => !t.archived);
+
+  if (state.filter) {
+    const q = state.filter.toLowerCase();
+    tasks = tasks.filter(t => t.title.toLowerCase().includes(q) || t.id.toLowerCase().includes(q));
+  }
+  if (state.filterOrg) {
+    tasks = tasks.filter(t => t.org === state.filterOrg);
+  }
+
+  // Group: "需要操作" = Menxia; "处理中" = pipeline active; "已完结" = Done/Cancelled
+  const needAction = tasks.filter(t => t.state === 'Menxia');
+  const processing = tasks.filter(t => ['Inbox','Taizi','Zhongshu','Assigned','Doing','Review','Blocked'].includes(t.state));
+  const finished = tasks.filter(t => t.state === 'Done' || t.state === 'Cancelled');
+
+  // Sort within groups by recency
+  const byRecent = (a, b) => new Date(b.updatedAt||0) - new Date(a.updatedAt||0);
+  needAction.sort(byRecent);
+  processing.sort(byRecent);
+  finished.sort(byRecent);
+
+  const orgs = [...new Set(state.tasks.map(t => t.org).filter(Boolean))];
+  const orgOptions = orgs.map(o => `<option value="${o}" ${state.filterOrg===o?'selected':''}>${o}</option>`).join('');
+
+  let html = `
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="🔍 搜索旨意..." value="${escHtml(state.filter)}">
+      <select id="orgFilter"><option value="">全部部门</option>${orgOptions}</select>
+      <button class="btn btn-primary" onclick="showCreateModal()">📜 下旨</button>
+    </div>
+    <div class="kanban">
+  `;
+
+  const total = needAction.length + processing.length + finished.length;
+  if (total === 0) {
+    html += '<div class="empty"><div class="icon">📋</div><p>暂无旨意，点击「下旨」开始</p></div>';
+  }
+
+  if (needAction.length > 0) {
+    html += groupHeader('🔔 需要审议', needAction.length);
+    html += needAction.map(t => renderCardMenxia(t)).join('');
+  }
+  if (processing.length > 0) {
+    html += groupHeader('⚡ 处理中', processing.length);
+    html += processing.map(t => renderCardActive(t)).join('');
+  }
+  if (finished.length > 0) {
+    html += groupHeader('✅ 已完结', finished.length);
+    html += finished.map(t => renderCardDone(t)).join('');
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function groupHeader(title, count) {
+  return `<div class="kanban-group"><h3>${title}</h3><span class="count">${count}</span><div class="line"></div></div>`;
+}
+
+// ── Menxia cards: prominent review buttons ──
+function renderCardMenxia(t) {
+  const result = getLastAgentReply(t);
+  const resultHtml = result ? `<div class="card-result">${escHtml(result.substring(0, 150))}${result.length > 150 ? '...' : ''}</div>` : '';
+
+  return `
+    <div class="card" style="border-color:rgba(253,203,110,.3)" onclick="showDetail('${t.id}')">
+      <div class="card-header">
+        <span class="card-id">${t.id} · ${timeAgo(t.updatedAt)}</span>
+        <span class="tag tag-state state-menxia">待审议</span>
+      </div>
+      <div class="card-title">${escHtml(t.title)}</div>
+      ${resultHtml}
+      <div class="review-actions">
+        <button class="btn-approve" onclick="event.stopPropagation();reviewAction('${t.id}','approve')">✅ 准奏</button>
+        <button class="btn-reject" onclick="event.stopPropagation();reviewAction('${t.id}','reject')">🚫 封驳</button>
+      </div>
+    </div>
+  `;
+}
+
+// ── Active cards: full pipeline view ──
+function renderCardActive(t) {
+  const stateIdx = PIPELINE.indexOf(t.state);
+  const pips = PIPELINE.map((s,i) => {
+    if (i < stateIdx) return '<div class="pip done"></div>';
+    if (i === stateIdx) return '<div class="pip active"></div>';
+    return '<div class="pip"></div>';
+  }).join('');
+
+  const stateClass = STATE_CLASSES[t.state] || 'state-inbox';
+  const orgEmoji = ORG_EMOJIS[t.org] || '🏛️';
+  const hbClass = t._heartbeat === 'active' ? 'hb-active' : t._heartbeat === 'warn' ? 'hb-warn' : 'hb-stale';
+
+  // Processing indicator
+  const procText = PROCESSING_TEXT[t.state];
+  const procHtml = procText ? `<div class="card-processing"><span class="hb hb-active"></span>${procText}<span class="dots"></span></div>` : '';
+
+  // Result summary
+  const result = getLastAgentReply(t);
+  const resultHtml = result ? `<div class="card-result">${escHtml(result.substring(0, 120))}${result.length > 120 ? '...' : ''}</div>` : '';
+
+  // Todo progress
+  let todoBar = '';
+  if (t.todos && t.todos.length > 0) {
+    const done = t.todos.filter(td => td.status === 'completed').length;
+    const pct = Math.round(done / t.todos.length * 100);
+    todoBar = `<div style="margin-top:8px;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--green)"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">${done}/${t.todos.length} 子任务</div>`;
+  }
+
+  // Actions — only pause/resume, no close/cancel for in-progress tasks
+  let actions = '';
+  if (t.state === 'Doing' || t.state === 'Review') {
+    actions = `<div class="card-actions"><button onclick="event.stopPropagation();taskAction('${t.id}','stop')">⏸ 叫停</button></div>`;
+  } else if (t.state === 'Blocked') {
+    actions = `<div class="card-actions"><button onclick="event.stopPropagation();taskAction('${t.id}','resume')">▶️ 恢复</button></div>`;
+  }
+
+  return `
+    <div class="card" onclick="showDetail('${t.id}')">
+      <div class="pipeline-strip">${pips}</div>
+      <div class="card-header">
+        <span class="card-id">${t.id} · ${timeAgo(t.updatedAt)}</span>
+        <span class="hb ${hbClass}"></span>
+      </div>
+      <div class="card-title">${escHtml(t.title)}</div>
+      <div class="card-tags">
+        <span class="tag tag-state ${stateClass}">${STATE_LABELS[t.state]||t.state}</span>
+        <span class="tag tag-org">${orgEmoji} ${t.org||'未分配'}</span>
+      </div>
+      ${procHtml}
+      ${todoBar}
+      ${resultHtml}
+      ${actions}
+    </div>
+  `;
+}
+
+// ── Done cards: compact with result ──
+function renderCardDone(t) {
+  const result = getLastAgentReply(t);
+  const resultHtml = result ? `<div class="card-result">${escHtml(result.substring(0, 120))}${result.length > 120 ? '...' : ''}</div>` : '';
+  const stateClass = STATE_CLASSES[t.state] || 'state-done';
+
+  return `
+    <div class="card card-done" onclick="showDetail('${t.id}')">
+      <div class="card-header">
+        <span class="card-id">${t.id} · ${timeAgo(t.updatedAt)}</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="tag tag-state ${stateClass}" style="font-size:10px">${STATE_LABELS[t.state]||t.state}</span>
+        </div>
+      </div>
+      <div class="card-title">${escHtml(t.title)}</div>
+      ${resultHtml}
+      <div class="card-actions">
+        <button onclick="event.stopPropagation();taskAction('${t.id}','archive')">📦 归档</button>
+      </div>
+    </div>
+  `;
+}
+
+// ── Detail Modal ──
+async function showDetail(id) {
+  const t = await fetchJSON(`/api/task-detail/${id}`);
+  if (!t || t.error) return;
+
+  // Collect all agent replies (full text)
+  const replies = getAllAgentReplies(t);
+  let resultContent = '';
+  if (t.output) {
+    resultContent = t.output;
+  } else if (replies.length > 0) {
+    resultContent = replies.join('\n\n---\n\n');
+  }
+
+  const isDone = t.state === 'Done' || t.state === 'Cancelled';
+  const root = document.getElementById('modal-root');
+
+  if (isDone && resultContent) {
+    // ── Done task: reading-focused layout ──
+    window._resultRaw = resultContent;
+    root.innerHTML = `
+      <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal modal-result">
+          <button class="modal-close" onclick="closeModal()">&times;</button>
+
+          <div style="margin-bottom:20px">
+            <h2 style="margin-bottom:8px">${escHtml(t.title)}</h2>
+            <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text3)">
+              <span>${t.id}</span>
+              <span class="tag tag-state state-done" style="font-size:10px">已完成</span>
+              <span>${t.org||''}</span>
+              <span>${timeAgo(t.updatedAt)}</span>
+            </div>
+          </div>
+
+          <div class="result-report">
+            <div class="result-report-header">
+              <h3>📄 成果报告</h3>
+              <button class="btn-copy" onclick="copyResult(this)">📋 复制全文</button>
+            </div>
+            <div class="result-report-content">${simpleMarkdown(resultContent)}</div>
+          </div>
+
+          <details style="margin-bottom:8px">
+            <summary>🔄 流转记录 (${(t.flow_log||[]).length})</summary>
+            <div class="timeline" style="margin-top:12px">${renderFlowLog(t)}</div>
+          </details>
+
+          ${(t.progress_log||[]).length ? `<details><summary>📡 执行进展 (${t.progress_log.length})</summary><div class="timeline" style="margin-top:12px">${renderProgressLog(t)}</div></details>` : ''}
+
+          <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+            <button class="btn btn-ghost" style="flex:1" onclick="closeModal();taskAction('${t.id}','archive')">📦 归档</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // ── Active task: pipeline-focused layout ──
+  const stateIdx = PIPELINE.indexOf(t.state);
+  const pipelineVis = PIPELINE.map((s,i) => {
+    const cls = i < stateIdx ? 'done' : i === stateIdx ? 'active' : '';
+    const label = STATE_LABELS[s]||s;
+    return `<div style="flex:1;text-align:center"><div class="pip ${cls}" style="height:6px;margin-bottom:4px"></div><div style="font-size:10px;color:${cls==='active'?'var(--accent2)':'var(--text3)'}">${label}</div></div>`;
+  }).join('');
+
+  const todos = (t.todos || []).map(td => `
+    <div style="display:flex;gap:8px;align-items:center;padding:4px 0">
+      <span style="font-size:14px">${td.status==='completed'?'✅':'⬜'}</span>
+      <span style="font-size:13px">${escHtml(td.title)}</span>
+    </div>
+    ${td.detail ? `<div style="font-size:11px;color:var(--text3);margin-left:26px;white-space:pre-wrap">${escHtml(td.detail)}</div>` : ''}
+  `).join('');
+
+  // If there's partial result already, show it
+  let partialResult = '';
+  if (resultContent) {
+    window._resultRaw = resultContent;
+    partialResult = `
+      <div class="result-report">
+        <div class="result-report-header">
+          <h3>📄 最新回复</h3>
+          <button class="btn-copy" onclick="copyResult(this)">📋 复制</button>
+        </div>
+        <div class="result-report-content">${simpleMarkdown(resultContent)}</div>
+      </div>
+    `;
+  }
+
+  // Active task actions — only stop/resume, not close
+  let modalActions = '';
+  if (t.state === 'Blocked') {
+    modalActions = `<div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)"><button class="btn btn-primary" style="flex:1" onclick="closeModal();taskAction('${t.id}','resume')">▶️ 恢复执行</button></div>`;
+  } else if (t.state === 'Menxia') {
+    modalActions = `<div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)"><button class="btn-approve" style="flex:1;padding:10px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:500" onclick="closeModal();reviewAction('${t.id}','approve')">✅ 准奏</button><button class="btn-reject" style="flex:1;padding:10px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:500" onclick="closeModal();reviewAction('${t.id}','reject')">🚫 封驳</button></div>`;
+  } else if (['Doing','Review','Assigned','Zhongshu','Taizi'].includes(t.state)) {
+    modalActions = `<div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)"><button class="btn btn-ghost" style="flex:1" onclick="closeModal();taskAction('${t.id}','stop')">⏸ 叫停</button></div>`;
+  }
+
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <h2>${escHtml(t.title)}</h2>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:16px">${t.id} · ${t.org||''} · ${STATE_LABELS[t.state]||t.state} · ${timeAgo(t.updatedAt)}</div>
+
+        <div style="display:flex;gap:3px;margin-bottom:20px">${pipelineVis}</div>
+
+        ${partialResult}
+
+        ${todos ? `<div style="margin-bottom:16px"><h3 style="font-size:14px;margin-bottom:8px">📝 子任务</h3>${todos}</div>` : ''}
+
+        <details style="margin-bottom:8px">
+          <summary>🔄 流转记录 (${(t.flow_log||[]).length})</summary>
+          <div class="timeline" style="margin-top:12px">${renderFlowLog(t)}</div>
+        </details>
+
+        ${(t.progress_log||[]).length ? `<details><summary>📡 执行进展 (${t.progress_log.length})</summary><div class="timeline" style="margin-top:12px">${renderProgressLog(t)}</div></details>` : ''}
+
+        ${modalActions}
+      </div>
+    </div>
+  `;
+}
+
+function renderFlowLog(t) {
+  const flows = (t.flow_log || []).map(f => `
+    <div class="tl-item tl-done">
+      <div class="tl-time">${new Date(f.at).toLocaleString('zh-CN')}</div>
+      <div class="tl-text"><b>${f.from}</b> → <b>${f.to}</b></div>
+      <div class="tl-remark">${escHtml(f.remark||'')}</div>
+    </div>
+  `).join('');
+  return flows || '<div style="color:var(--text3);font-size:13px">暂无</div>';
+}
+
+function renderProgressLog(t) {
+  return (t.progress_log || []).map(p => `
+    <div class="tl-item">
+      <div class="tl-time">${new Date(p.at).toLocaleString('zh-CN')}</div>
+      <div class="tl-text">${escHtml(p.text||'')}</div>
+    </div>
+  `).join('');
+}
+
+// ── Monitor ──
+async function renderMonitor() {
+  const depts = [
+    {emoji:'👶',name:'太子·分拣官',id:'taizi'},
+    {emoji:'📜',name:'中书省·教学规划院',id:'zhongshu'},
+    {emoji:'🔍',name:'门下省·督导处',id:'menxia'},
+    {emoji:'📮',name:'尚书省·教务调度',id:'shangshu'},
+    {emoji:'📚',name:'户部·学情数据部',id:'xueqing'},
+    {emoji:'📝',name:'礼部·文翰部',id:'wenhan'},
+    {emoji:'⚔️',name:'兵部·教研部',id:'jiaoyan'},
+    {emoji:'⚖️',name:'刑部·督学部',id:'duxue'},
+    {emoji:'🔧',name:'工部·后勤资源部',id:'houqin'},
+    {emoji:'📋',name:'吏部·家校联络部',id:'jiaxiao'},
+    {emoji:'🌅',name:'早朝官·晨会播报',id:'zaochao'},
+  ];
+
+  const m = state.metrics;
+  let html = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
+      <div class="monitor-card"><div class="emoji">📋</div><div class="name">待处理</div><div class="stat" style="color:var(--yellow)">${m.pending||0}</div></div>
+      <div class="monitor-card"><div class="emoji">⚡</div><div class="name">执行中</div><div class="stat" style="color:var(--green)">${m.doing||0}</div></div>
+      <div class="monitor-card"><div class="emoji">🚫</div><div class="name">阻塞</div><div class="stat" style="color:var(--red)">${m.blocked||0}</div></div>
+      <div class="monitor-card"><div class="emoji">✅</div><div class="name">已完成</div><div class="stat" style="color:var(--accent2)">${m.done||0}</div></div>
+    </div>
+    <h3 style="margin-bottom:12px;font-size:15px">🏛️ 省部状态</h3>
+    <div class="monitor-grid">
+  `;
+  for (const d of depts) {
+    const orgName = d.name.split('·')[1] || d.name;
+    const os = state.orgStats[orgName] || state.orgStats[d.name] || {total:0,doing:0,done:0};
+    html += `
+      <div class="monitor-card">
+        <div class="emoji">${d.emoji}</div>
+        <div class="name">${d.name}</div>
+        <div style="font-size:12px;color:var(--text2)">任务 ${os.total||0} | 执行 ${os.doing||0} | 完成 ${os.done||0}</div>
+      </div>
+    `;
+  }
+  html += '</div>';
+
+  // Dispatch log
+  const logs = await fetchJSON('/api/dispatch-log');
+  if (logs && logs.length > 0) {
+    html += `<h3 style="margin:24px 0 12px;font-size:15px">📡 最近调度记录</h3><div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">`;
+    html += logs.slice(0, 20).map(l => {
+      const statusColor = l.status === 'ok' ? 'var(--green)' : l.status === 'error' || l.status === 'timeout' ? 'var(--red)' : 'var(--yellow)';
+      const statusLabel = {ok:'✅ 成功', error:'❌ 失败', timeout:'⏰ 超时', dispatching:'🔄 调度中'}[l.status] || l.status;
+      return `<div style="display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px">
+        <span style="color:var(--text3);font-family:monospace;min-width:130px">${new Date(l.at).toLocaleTimeString('zh-CN')}</span>
+        <span style="color:var(--accent2);min-width:80px">${l.agent||''}</span>
+        <span style="color:${statusColor};min-width:80px">${statusLabel}</span>
+        <span style="color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml((l.message||'').substring(0,80))}</span>
+      </div>`;
+    }).join('');
+    html += '</div>';
+  }
+
+  return html;
+}
+
+// ── Memorial ──
+function renderMemorial() {
+  const done = state.tasks.filter(t => t.state === 'Done' || t.archived);
+  if (done.length === 0) return '<div class="empty"><div class="icon">📜</div><p>暂无奏折，完成的旨意归档后会显示在这里</p></div>';
+
+  // 5 canonical stages for the strip
+  const STAGES = ['下旨', '中书规划', '门下审议', '六部执行', '回奏完成'];
+
+  return done.map(t => {
+    const result = getLastAgentReply(t);
+    const preview = (result || t.output || t.now || '').substring(0, 200);
+
+    // Infer which stages are done from flow_log
+    const flowTexts = (t.flow_log || []).map(f => `${f.from}→${f.to}`).join(' ');
+    const stageDone = [
+      true,  // 下旨 always done
+      flowTexts.includes('中书') || flowTexts.includes('Zhongshu'),
+      flowTexts.includes('门下') || flowTexts.includes('Menxia'),
+      flowTexts.includes('六部') || flowTexts.includes('Doing') || flowTexts.includes('尚书'),
+      t.state === 'Done',
+    ];
+    const stageHtml = STAGES.map((s, i) => `<div class="stage${stageDone[i]?' done':''}">${s}</div>`).join('');
+
+    const flows = (t.flow_log || []).map(f => `
+      <div class="tl-item tl-done">
+        <div class="tl-time">${new Date(f.at).toLocaleString('zh-CN')}</div>
+        <div class="tl-text"><b>${f.from}</b> → <b>${f.to}</b></div>
+        <div class="tl-remark">${escHtml(f.remark||'')}</div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="memorial" onclick="showDetail('${t.id}')">
+        <h3>${escHtml(t.title)}</h3>
+        <div class="memorial-meta">
+          <span>${t.id}</span>
+          <span>${t.org||''}</span>
+          <span>${timeAgo(t.updatedAt)}</span>
+        </div>
+        <div class="stage-strip">${stageHtml}</div>
+        ${preview ? `<div class="memorial-result">${escHtml(preview)}${preview.length >= 200 ? '...' : ''}</div>` : ''}
+        <div class="memorial-actions" onclick="event.stopPropagation()">
+          <button onclick="copyMemorialMarkdown('${t.id}')">📋 复制 Markdown</button>
+          <details style="display:inline"><summary style="cursor:pointer;font-size:11px;color:var(--accent2);padding:0;border:none;background:none;list-style:none">流转记录 ▸</summary>
+            <div class="timeline" style="margin-top:12px">${flows || '<div style="color:var(--text3)">暂无</div>'}</div>
+          </details>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function copyMemorialMarkdown(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (!t) return;
+  const result = getLastAgentReply(t);
+  const md = `# ${t.title}\n\n**ID**: ${t.id}  \n**部门**: ${t.org||''}  \n**完成时间**: ${t.updatedAt||''}\n\n---\n\n## 成果\n\n${result || t.output || t.now || '（无成果记录）'}\n`;
+  navigator.clipboard.writeText(md).then(() => {
+    // Flash feedback via a brief toast
+    const toast = document.createElement('div');
+    toast.textContent = '✅ 已复制为 Markdown';
+    Object.assign(toast.style, { position:'fixed', bottom:'24px', right:'24px', background:'var(--green)', color:'white', padding:'10px 20px', borderRadius:'8px', zIndex:'9999', fontSize:'13px', animation:'fadein .2s' });
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  });
+}
+
+// ── Template ──
+function renderTemplate() {
+  return `
+    <div class="template-grid">
+      ${TEMPLATES.map(t => `
+        <div class="template-card">
+          <h3>${t.emoji} ${t.title}</h3>
+          <p>${t.desc}</p>
+          <div class="meta">涉及：${t.dept} | 预估：${t.time}</div>
+          <button class="btn btn-primary" style="margin-top:10px;width:100%" onclick="useTemplate('${escAttr(t.prompt)}','${escAttr(t.title)}')">📜 使用此模板下旨</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ── Students ──
+function renderStudents() {
+  if (state.students.length === 0) {
+    return `<div class="empty"><div class="icon">📚</div><p>暂无学生档案<br><br>通过对话告诉学情数据部：「给张三建档」</p></div>`;
+  }
+  return `<div class="student-list">
+    ${state.students.map(s => {
+      const tags = [];
+      if (s.warning && s.warning !== 'none') tags.push(`<span class="dim-tag warning">⚠️ ${s.warning}</span>`);
+      if (s.contradictions > 0) tags.push(`<span class="dim-tag contradiction">⚡ ${s.contradictions}个矛盾</span>`);
+      if (s.trend) tags.push(`<span class="dim-tag">${s.trend==='上升'?'📈':'📉'} ${s.trend}</span>`);
+      return `<div class="student-card">
+        <div class="name">${escHtml(s.name)}</div>
+        <div class="cls">${escHtml(s.class||'')} · ${s.id}</div>
+        <div>${tags.join('')}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ── Agents / Officials ──
+function renderAgents() {
+  if (state.agents.length === 0) return '<div class="empty"><div class="icon">👥</div><p>加载中...</p></div>';
+
+  // Sort by activity (calls desc)
+  const sorted = [...state.agents].sort((a, b) => (b.calls||0) - (a.calls||0));
+  const maxCalls = sorted[0]?.calls || 1;
+
+  const cards = sorted.map(a => {
+    const successRate = a.calls > 0 ? Math.round((a.ok||0) / a.calls * 100) : 0;
+    const barPct = Math.round((a.calls||0) / maxCalls * 100);
+    const lastActive = a.last_at ? timeAgo(a.last_at) : '—';
+    const statusColor = a.errors > 0 ? 'var(--red)' : a.calls > 0 ? 'var(--green)' : 'var(--text3)';
+
+    return `
+      <div class="official-card">
+        <div class="oc-header">
+          <span class="oc-emoji">${a.emoji||'🤖'}</span>
+          <div>
+            <div class="oc-name">${a.name||a.id}</div>
+            <div class="oc-model">${a.model||'未配置'}</div>
+          </div>
+        </div>
+        <div class="official-stat"><span>调度次数</span><b>${a.calls||0}</b></div>
+        <div class="official-stat"><span>成功率</span><b style="color:${statusColor}">${a.calls?successRate+'%':'—'}</b></div>
+        <div class="official-stat"><span>错误次数</span><b style="color:${a.errors>0?'var(--red)':'var(--text)'}">${a.errors||0}</b></div>
+        <div class="official-stat"><span>最近活跃</span><b>${lastActive}</b></div>
+        <div class="official-stat"><span>下级部门</span><b>${(a.subagents||[]).length}</b></div>
+        <div class="oc-bar"><div class="oc-bar-fill" style="width:${barPct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  return `<div class="officials-grid">${cards}</div>`;
+}
+
+// ── Actions ──
+async function taskAction(id, action) {
+  await postJSON('/api/task-action', {id, action});
+  await loadAll();
+}
+
+async function reviewAction(id, action) {
+  if (action === 'reject') {
+    // Use in-page prompt-like input — for now browser prompt is fine since it's short
+    const reason = prompt('封驳理由：') || '';
+    if (!reason) return;
+    await postJSON('/api/review-action', {id, action, reason});
+  } else {
+    await postJSON('/api/review-action', {id, action});
+  }
+  await loadAll();
+}
+
+async function closeTask(id) {
+  showConfirm('确定关闭此旨意？<br><span style="font-size:12px;color:var(--text3)">关闭后将标记为已完成并归档，不可恢复。</span>', async () => {
+    await postJSON('/api/task-action', {id, action: 'close'});
+    await loadAll();
+  });
+}
+
+function copyResult(btn) {
+  if (window._resultRaw) {
+    navigator.clipboard.writeText(window._resultRaw).then(() => {
+      btn.textContent = '✅ 已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '📋 复制全文'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+}
+
+function showCreateModal(title='', prompt_text='') {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <h2>📜 下旨</h2>
+        <div class="form-group"><label>旨意内容</label><textarea id="newTitle" placeholder="例如：准备初二历史第12课教案">${escHtml(prompt_text||title)}</textarea></div>
+        <div class="form-group"><label>下达部门</label>
+          <select id="newOrg">
+            <option value="中书省">中书省（规划后分配）</option>
+            <option value="教研部">教研部（直接执行）</option>
+            <option value="学情数据部">学情数据部（直接执行）</option>
+            <option value="文翰部">文翰部（直接执行）</option>
+            <option value="家校联络部">家校联络部（直接执行）</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="submitCreate()">下旨</button>
+      </div>
+    </div>
+  `;
+  // Auto-focus textarea
+  setTimeout(() => document.getElementById('newTitle')?.focus(), 100);
+}
+
+async function submitCreate() {
+  const title = document.getElementById('newTitle').value.trim();
+  const org = document.getElementById('newOrg').value;
+  if (!title) { document.getElementById('newTitle').style.borderColor = 'var(--red)'; return; }
+  const state_val = org === '中书省' ? 'Zhongshu' : 'Doing';
+  await postJSON('/api/create-task', {title, org, state: state_val});
+  closeModal();
+  await loadAll();
+}
+
+function useTemplate(prompt_text, title) {
+  const filled = window.prompt('请填写模板参数：\n\n' + prompt_text, prompt_text);
+  if (filled) showCreateModal(title, filled);
+}
+
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = '';
+  window._resultRaw = null;
+}
+
+// ── Model Config Panel ──
+function renderModels() {
+  if (state.agentConfig.length === 0) {
+    return '<div class="empty"><div class="icon">⚙️</div><p>加载中...</p></div>';
+  }
+  const modelOptions = AVAILABLE_MODELS.map(m => `<option value="${m}">${m}</option>`).join('');
+  const cards = state.agentConfig.map(a => `
+    <div class="model-card">
+      <div class="agent-name">${a.emoji||'🤖'} ${a.name||a.id}</div>
+      <div class="current-model">当前：${a.model || '未配置'}</div>
+      <select id="model-select-${a.id}">
+        ${AVAILABLE_MODELS.map(m => `<option value="${m}"${m===a.model?' selected':''}>${m}</option>`).join('')}
+      </select>
+      <input type="text" placeholder="或输入自定义模型 ID..." id="model-custom-${a.id}" style="width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:8px">
+      <button id="model-btn-${a.id}" onclick="saveModel('${a.id}')">应用</button>
+    </div>
+  `).join('');
+  return `<div style="margin-bottom:16px;font-size:13px;color:var(--text2)">修改后立即生效，无需重启。每个官员可独立配置模型。</div><div class="model-grid">${cards}</div>`;
+}
+
+async function saveModel(agentId) {
+  const select = document.getElementById(`model-select-${agentId}`);
+  const custom = document.getElementById(`model-custom-${agentId}`);
+  const btn = document.getElementById(`model-btn-${agentId}`);
+  const modelId = custom.value.trim() || select.value;
+  if (!modelId) return;
+
+  btn.textContent = '保存中...';
+  btn.disabled = true;
+  const res = await postJSON('/api/update-agent-model', { agentId, modelId });
+  if (res?.ok) {
+    btn.textContent = '✅ 已应用';
+    btn.classList.add('saved');
+    // Update local state
+    const ac = state.agentConfig.find(a => a.id === agentId);
+    if (ac) ac.model = modelId;
+    setTimeout(() => { btn.textContent = '应用'; btn.classList.remove('saved'); btn.disabled = false; }, 2000);
+  } else {
+    btn.textContent = '❌ 失败';
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = '应用'; }, 2000);
+  }
+}
+
+// ── Opening Ceremony ──
+function showCeremony() {
+  const today = new Date().toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const m = state.metrics;
+  const root = document.getElementById('ceremony-root');
+  root.innerHTML = `
+    <div class="ceremony" id="ceremonyEl">
+      <div class="ceremony-title">三省六部</div>
+      <div class="ceremony-sub">教育版 · 军机处</div>
+      <div class="ceremony-stats">
+        <div class="ceremony-stat"><div class="num">${m.doing||0}</div><div class="lbl">处理中</div></div>
+        <div class="ceremony-stat"><div class="num">${m.done||0}</div><div class="lbl">已完成</div></div>
+        <div class="ceremony-stat"><div class="num">${m.total||0}</div><div class="lbl">总旨意</div></div>
+      </div>
+      <div class="ceremony-date">${today}</div>
+    </div>
+  `;
+  // Auto-dismiss after 3.5s
+  setTimeout(() => {
+    const el = document.getElementById('ceremonyEl');
+    if (el) {
+      el.style.animation = 'ceremony-out .5s forwards';
+      setTimeout(() => { root.innerHTML = ''; }, 500);
+    }
+  }, 3500);
+}
+
+function maybeCeremony() {
+  const key = 'ceremony_' + new Date().toDateString();
+  if (!localStorage.getItem(key)) {
+    localStorage.setItem(key, '1');
+    // Show only after data is loaded
+    showCeremony();
+  }
+}
+
+// ── Events ──
+function bindEvents() {
+  const search = document.getElementById('search');
+  if (search) {
+    search.oninput = e => { state.filter = e.target.value; render(); };
+  }
+  const orgFilter = document.getElementById('orgFilter');
+  if (orgFilter) {
+    orgFilter.onchange = e => { state.filterOrg = e.target.value; render(); };
+  }
+}
+
+// ── Tab switching ──
+document.getElementById('tabs').addEventListener('click', async e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  state.activeTab = tab.dataset.tab;
+
+  if (state.activeTab === 'agents' && state.agents.length === 0) await loadAgents();
+  if (state.activeTab === 'models' && state.agentConfig.length === 0) await loadAgentConfig();
+  if (state.activeTab === 'students') await loadStudents();
+
+  render();
+});
+
+// ── Polling ──
+setInterval(() => {
+  countdown--;
+  document.getElementById('countdown').textContent = countdown;
+  if (countdown <= 0) {
+    countdown = 5;
+    loadAll();
+  }
+}, 1000);
+
+// ── Init ──
+async function init() {
+  await loadAll();
+  maybeCeremony();
+  // Pre-load agents data for officials panel
+  loadAgents();
+}
+init();
+</script>
+</body>
+</html>

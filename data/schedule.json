@@ -1,0 +1,12 @@
+{
+  "class": "初二(3)班",
+  "teacher": "班主任",
+  "semester": "2025-2026下",
+  "weekly_schedule": {
+    "monday":    [{"period": 2, "subject": "历史", "class": "初二3班", "topic": ""}],
+    "tuesday":   [{"period": 5, "subject": "历史", "class": "初二1班", "topic": ""}],
+    "wednesday": [{"period": 3, "subject": "历史", "class": "初二3班", "topic": ""}, {"period": 7, "subject": "班会", "class": "初二3班", "topic": ""}],
+    "thursday":  [{"period": 4, "subject": "历史", "class": "初二2班", "topic": ""}],
+    "friday":    [{"period": 1, "subject": "历史", "class": "初二3班", "topic": ""}]
+  }
+}

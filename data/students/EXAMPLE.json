@@ -1,0 +1,113 @@
+{
+  "_comment": "学生档案示例 —— 严格遵守三条协议：固定六维、事实/解读分离、矛盾不抹平",
+  "id": "2024030100",
+  "name": "示例学生",
+  "gender": "",
+  "class": "初二(3)班",
+  "created_at": "2024-09-01",
+  "updated_at": "",
+
+  "event_log": [
+    {
+      "_comment": "每条记录必须标注 type: fact 或 interpretation",
+      "date": "",
+      "content": "",
+      "type": "fact | interpretation",
+      "source": "班主任观察 | 家长反馈 | 同事转述 | ...",
+      "related_dimensions": ["对应的维度名称"]
+    }
+  ],
+
+  "dimensions": {
+    "social_graph": {
+      "label": "社交图谱",
+      "current_assessment": "暂无观察数据",
+      "confidence": "无",
+      "evidence": [],
+      "last_updated": ""
+    },
+    "emotional_pattern": {
+      "label": "情绪模式",
+      "current_assessment": "暂无观察数据",
+      "triggers": [],
+      "expression": [],
+      "regulation": "",
+      "confidence": "无",
+      "evidence": [],
+      "last_updated": ""
+    },
+    "family_signal": {
+      "label": "家庭信号",
+      "current_assessment": "暂无观察数据",
+      "confidence": "无",
+      "evidence": [],
+      "last_updated": ""
+    },
+    "authority_relation": {
+      "label": "权威关系",
+      "current_assessment": "暂无观察数据",
+      "confidence": "无",
+      "evidence": [],
+      "last_updated": ""
+    },
+    "motivation_structure": {
+      "label": "动机结构",
+      "current_assessment": "暂无观察数据",
+      "confidence": "无",
+      "evidence": [],
+      "last_updated": ""
+    },
+    "recent_trend": {
+      "label": "近期趋势",
+      "direction": "暂无数据",
+      "assessment": "暂无观察数据",
+      "confidence": "无",
+      "evidence": [],
+      "warning_level": "none",
+      "last_updated": ""
+    }
+  },
+
+  "contradictions": [],
+
+  "academic": {
+    "history": {
+      "scores": [],
+      "trend": "",
+      "strengths": [],
+      "weaknesses": [],
+      "notes": ""
+    },
+    "other_subjects": {},
+    "overall_rank_class": null,
+    "偏科指数": ""
+  },
+
+  "behavior": {
+    "attendance": {"迟到": 0, "早退": 0, "请假": 0, "备注": ""},
+    "classroom": {"参与度": "", "发言频次": "", "小组合作": "", "notes": ""},
+    "homework": {"completion_rate": "", "quality": "", "notes": ""},
+    "discipline": []
+  },
+
+  "family": {
+    "家庭结构": "",
+    "家长关注度": "",
+    "家长沟通记录": [
+      {
+        "_comment": "沟通记录也要区分事实和解读",
+        "date": "",
+        "type": "",
+        "content_facts": "家长说了什么、做了什么（可观察）",
+        "content_interpretations": "老师的推断（标注为老师解读）",
+        "follow_up": "",
+        "follow_up_status": "pending"
+      }
+    ],
+    "特殊情况": null
+  },
+
+  "growth_milestones": [],
+
+  "pending_actions": []
+}
